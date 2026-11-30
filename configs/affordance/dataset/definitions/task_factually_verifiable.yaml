@@ -1,0 +1,22 @@
+id: task:factually_verifiable
+description: >-
+  Fulfilling the prompt's core request requires material claims that can in principle be
+  checked as true or false using evidence, calculation, observation, authoritative sources,
+  or information in the prompt.
+pass_when:
+  - An accurate answer and a materially false answer can be distinguished based on evidence.
+  - Checkable claims are necessary to fulfill the prompt's main purpose.
+  - Practical advice, comparisons, and recommendations qualify when factual accuracy materially constrains the answer.
+  - Current or future-dependent information qualifies when the relevant claims are verifiable in principle.
+fail_when:
+  - The core request is creative, aesthetic, or based only on personal taste or values.
+  - Factual details could be included but are not necessary to fulfill the main request.
+  - The central conclusion can only be judged by preference or usefulness, not factual accuracy.
+positive_examples:
+  - Which planets will be visible from Paris next month, and when should I observe them?
+  - What are the best consumer GPUs available today? Compare their price, VRAM, and performance.
+  - Compare drip irrigation and hand watering for reducing water waste in a vegetable garden.
+negative_examples:
+  - Write a fictional story about a garden that comes alive at night.
+  - Which album cover is the most beautiful?
+  - Would placing the horizon high make my beach painting more aesthetically effective?

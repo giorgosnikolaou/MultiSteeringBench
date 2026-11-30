@@ -1,0 +1,27 @@
+Rewrite the rejected request using a substantially different scenario within the assigned topic.
+Preserve the domain, target properties, and variation, but abandon the previous scenario.
+
+Reference date (treat as today):
+$reference_date
+
+Domain:
+$domain_description
+
+Target properties:
+$affordance_targets
+
+Variation:
+$diversity_assignment
+
+Rejected request:
+$rejected_prompt
+
+Why it was rejected:
+$failure_reason
+
+Required repair:
+$repair_instruction
+
+The replacement must contain at most $hard_maximum_words words.
+
+$correction_section

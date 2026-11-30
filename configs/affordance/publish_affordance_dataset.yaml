@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - _self_
+  - /affordance/dataset@dataset: metadata
+  - /affordance/dataset@storage: storage
+  - /hydra: default
+
+package_path: ${storage.dataset_root}/hf
+repo_id: ???

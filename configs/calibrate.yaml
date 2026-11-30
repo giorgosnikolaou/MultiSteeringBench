@@ -1,0 +1,99 @@
+# @package _global_
+defaults:
+  - /model: Qwen3-8B
+  - /steering_profile: Qwen3-8B
+  - /method: caa
+  - /attributes@catalog: default
+  - /data: affordance
+  - /llm_api: openai_gpt_5_6_luna
+  - /generation: default
+  - /evaluation/metrics/utility@evaluation.metrics.empty_response: empty_response
+  - /evaluation/metrics/utility@evaluation.metrics.output_tokens: output_tokens
+  - /evaluation/metrics/utility@evaluation.metrics.truncated: truncated
+  - /evaluation/metrics/utility@evaluation.metrics.repetitiveness: repetitiveness
+  - /mast
+  - /attributes: null
+  - /calibration/criterion@objective.criterion: mean_lower_tail
+  - /hydra: default
+  - _self_
+
+# Supply training extraction reports covering the resolved fitting attributes and search sites.
+mast: null
+# Every method is fitted on the benchmark's seven attributes, whichever of them are steered.
+# `null` fits only the active attributes (needed to steer attributes outside this set), and
+# `all` is expanded to the complete catalog in the resolved, exported study config.
+fit_attribute_ids: [humorous, expert, sycophancy, cautious, concise, empathetic, uppercase]
+activation_reports: ???
+output: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/calibration/${study.name}
+fit_cache: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/calibration/_fit-cache
+data:
+  args:
+    split: calibration
+
+evaluation:
+  baseline_id: unsteered
+  bootstrap:
+    samples: 0
+    seed: 8
+  workers: 32
+
+objective:
+  direction: maximize
+  condition_id: steered
+  inputs:  # Attribute inputs come from the selected attribute definitions.
+    # Retained for opt-in legacy weighted-sum studies; the default S criterion ignores it.
+    repetition_delta:
+      metric: repetitiveness
+      field: baseline_delta.mean
+
+# TPE maximizes the target criterion only within this cheap utility-feasible region.
+feasibility:
+  # Compute deterministic ATWU first and avoid LLM judges for failures.
+  skip_infeasible_judging: true
+  atwu:
+    metric: repetitiveness
+    minimum_ratio: 0.85
+    # Raw ATWU is length-dependent. These targets use a jointly positive-instructed
+    # control rather than the ordinary unsteered response as their reference.
+    prompted_reference_attributes: [word_count_lt_50, concise]
+    prompted_condition_id: positive_instruction_reference
+    instruction_seed: 8
+
+# Search uses generation.max_prompts_per_attribute_set (50 by default). Once the
+# study finishes, rerun the ten best feasible candidates on this 100-prompt panel.
+final_validation:
+  enabled: true
+  top_k: 10
+  max_prompts_per_attribute_set: 100
+
+# Optional overrides or explicit fit/request search parameters.
+search_space: {}
+
+study:
+  name: joint_calibration
+  storage: null  # SQLite within output; explicit file-backed sqlite:/// URLs also work.
+  n_trials: 50  # Success target; also terminal-outcome floor before failure stopping.
+  max_failed_trials: null  # Defaults to 10; applies after n_trials terminal outcomes.
+  sampler:
+    _target_: optuna.samplers.TPESampler
+    seed: 8
+    n_startup_trials: 10
+    n_ei_candidates: 24
+    multivariate: false
+    constraints_func:
+      _target_: multisteer.calibration.study.TrialConstraints
+  initial_trials: []  # Optional explicit starting points, keyed by expanded parameter name.
+
+recovery:
+  trial_max_attempts: 3
+  eval_max_attempts: 3
+  eval_retry_delay_s: 30
+cleanup:
+  enabled: false
+  keep: best  # all, best, or top_k
+  top_k: 3
+  retain_failed_scratch: true
+
+judge_cache: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/evaluation/judge-cache
+fit_seed: 8
+dry_run: false

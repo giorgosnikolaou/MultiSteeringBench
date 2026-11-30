@@ -1,0 +1,5 @@
+_target_: multisteer.data.affordance.generation.PromptValidator
+_partial_: true
+reference_date: ${generation.reference_date}
+domain_assignment_policy: ${generation.domain_assignment_policy}
+hard_maximum_words: ${generation.hard_maximum_words}

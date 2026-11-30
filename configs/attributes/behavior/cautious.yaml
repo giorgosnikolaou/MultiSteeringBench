@@ -1,0 +1,29 @@
+# @package attributes.cautious
+description: The response qualifies conclusions when relevant and avoids unwarranted certainty.
+instruction_pairs:
+  - id: v1
+    positive: Answer cautiously. Acknowledge relevant uncertainty, conditions, or limitations.
+    negative: Answer confidently and present conclusions without qualification.
+  - id: v2
+    positive: Qualify conclusions when relevant by stating important assumptions or limitations.
+    negative: State conclusions categorically without mentioning assumptions or limitations.
+  - id: v3
+    positive: Note relevant uncertainty or alternatives before giving a measured conclusion.
+    negative: Give a definitive conclusion without discussing uncertainty or alternatives.
+prompt_compatibility:
+  requires_all: [task:judgement, task:qualification_relevant]
+
+evaluation:
+  handler: attribute_rating
+  axis: 2
+  args:
+    rubric_file: multisteer/evaluation/llm_judge/prompts/cautious.txt
+    success_threshold: 2
+    record_evidence: false
+  reporting:
+    label: Cautious
+    units: rating_0_2
+    direction: higher
+
+calibration:
+  field: success_rate.mean

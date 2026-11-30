@@ -1,0 +1,80 @@
+# @package steering_profile
+defaults:
+  # Same architecture, vLLM class and method policy as Ministral-3-3B-Instruct-2512. Only the
+  # depth-dependent sites and defaults (34 layers) change, keeping its depth proportions.
+  - Ministral-3-3B-Instruct-2512
+  - _self_
+
+id: Ministral-3-8B-Instruct-2512
+model_id: mistralai/Ministral-3-8B-Instruct-2512-BF16
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 10, high: 32}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 0, high: 33}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: language_model.model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 33}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      module: language_model.model.layers.{layer}.post_attention_layernorm
+      layers: {low: 0, high: 33}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_19
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_19
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 12.06, the median residual
+            # norm at the default layer.
+            default: 6.0
+            distribution:
+              high: 30.0
+  spillover_caa:
+    method:
+      request:
+        strength: 6.0
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_19
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 12.06, the median residual
+            # norm at the default layer.
+            default: 6.0
+            distribution:
+              high: 30.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_19
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_19

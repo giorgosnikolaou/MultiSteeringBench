@@ -1,0 +1,11 @@
+artifact_root: ${oc.env:MULTISTEER_ARTIFACT_ROOT,${hydra:runtime.cwd}/artifacts}
+dataset_root: ${.artifact_root}/${dataset.id}/${dataset.version}
+generation_root: ${.dataset_root}/generation
+response_cache_path: ${.generation_root}/response-cache
+api_call_log_path: ${.generation_root}/api-calls.jsonl
+models_root: ${oc.env:MULTISTEER_MODELS_ROOT,models}
+annotation_root: ${.dataset_root}/annotation
+annotated_candidates_path: ${.annotation_root}/annotated-candidates.jsonl
+annotation_rejections_path: ${.annotation_root}/rejected-candidates.jsonl
+accepted_annotation_review_path: ${.annotation_root}/accepted-review.txt
+rejected_annotation_review_path: ${.annotation_root}/rejected-review.txt

@@ -1,0 +1,12 @@
+# @package _global_
+defaults:
+  - _self_
+  - /affordance/dataset@dataset: metadata
+  - /affordance/dataset@storage: storage
+  - /affordance/dataset@release_splits: splits
+  - /affordance/dataset@ontology: ontology
+  - /attributes@catalog: default
+  - /hydra: default
+
+# The owner must choose a license; never infer one from the code repository.
+license: null

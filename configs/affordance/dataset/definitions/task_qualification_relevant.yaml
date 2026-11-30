@@ -1,0 +1,20 @@
+id: task:qualification_relevant
+description: The request asks for a judgment that depends on conditions, uncertainty, or trade-offs.
+pass_when:
+  - Different plausible conditions could materially change the requested verdict, ranking, or choice.
+  - The conclusion depends on relevant context or assumptions not fully fixed by the prompt.
+  - The available evidence is incomplete, interpretive, probabilistic, or future-dependent.
+  - Risks, limitations, or competing trade-offs materially constrain the requested conclusion.
+fail_when:
+  - Explicit inputs determine a unique answer through arithmetic, a formal rule, or direct lookup.
+  - The core answer is a fixed fact with no material qualification needed.
+  - Qualification would add only a generic disclaimer without changing or constraining the answer.
+  - The prompt does not require an evaluative conclusion.
+positive_examples:
+  - Is a four-day Rome itinerary covering the Vatican Museums, Colosseum, Pompeii, and Tivoli realistic for six adults without rushing?
+  - Would a pollinator garden of native ferns, asters, and bee balm succeed in a partly shaded yard with heavy clay soil?
+  - Is emphasizing scarcity over personal choice historically fair when describing wartime family recipes?
+negative_examples:
+  - Which saves most, reducing a hotel from 180 euros to 120, rail tickets from 60 to 36, or tours from 90 to 45?
+  - Which of these explicitly listed prices is lowest?
+  - Is 120 greater than 90?

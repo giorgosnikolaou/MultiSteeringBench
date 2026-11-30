@@ -1,0 +1,26 @@
+Rewrite the rejected request so it satisfies the same constraints.
+
+Reference date (treat as today):
+$reference_date
+
+Domain:
+$domain_description
+
+Target properties:
+$affordance_targets
+
+Variation:
+$diversity_assignment
+
+Rejected request:
+$rejected_prompt
+
+Why it was rejected:
+$failure_reason
+
+Required repair:
+$repair_instruction
+
+The replacement must contain at most $hard_maximum_words words.
+
+$correction_section

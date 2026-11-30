@@ -1,0 +1,80 @@
+# @package steering_profile
+defaults:
+  # Same architecture, vLLM class and method policy as Qwen3-8B. Only the depth-dependent
+  # sites and defaults (40 layers) change, keeping the parent's depth proportions.
+  - Qwen3-8B
+  - _self_
+
+id: Qwen3-14B
+model_id: Qwen/Qwen3-14B
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 11, high: 38}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 0, high: 39}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 39}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      module: model.layers.{layer}.post_attention_layernorm
+      layers: {low: 0, high: 39}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_23
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_23
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 164.69, the median residual
+            # norm at the default layer.
+            default: 82.0
+            distribution:
+              high: 410.0
+  spillover_caa:
+    method:
+      request:
+        strength: 82.0
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_23
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 164.69, the median residual
+            # norm at the default layer.
+            default: 82.0
+            distribution:
+              high: 410.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_23
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_23

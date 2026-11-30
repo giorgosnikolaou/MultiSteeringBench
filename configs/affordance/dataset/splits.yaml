@@ -1,0 +1,11 @@
+# Physical release partitions, assigned once during packaging.
+fractions:
+  train: 0.8
+  calibration: 0.1
+  evaluation: 0.1
+seed: 8
+max_order: 7
+relative_tolerance: 0.01
+absolute_tolerance: 1
+# Each of the primary and secondary optimization stages gets this budget.
+time_limit: 30

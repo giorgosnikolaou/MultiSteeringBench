@@ -1,0 +1,13 @@
+# @package activation
+# Only the layers CAA, Spillover CAA, K-Steering and LAT search: a smaller bank that serves
+# those four methods but not ICV or ORBIT.
+contrastive_seed: 8
+# Contrastive pairs per vLLM call; both branches of a pair share the call.
+batch_size: 128
+# "last" keeps the final token of the forwarded sequence (the last chat-templated prompt
+# token, or with response_tokens the last generated token); "all" keeps every token.
+positions: last
+# Positive budgets greedily generate a response, then capture prompt + response states.
+# EOS itself is excluded from the stored response.
+response_tokens: 0
+sites: ${steering_profile.site_sets.caa_residual}

@@ -1,0 +1,24 @@
+Judge the candidate independently against every supplied check.
+
+Reference date (treat as today):
+$reference_date
+
+eligibility:
+$eligibility_rubric
+
+domain_fit:
+Question: Would fulfilling the candidate's main request primarily require expertise or action from
+the supplied domain, rather than merely mentioning it?
+Supplied domain: $domain_description
+Policy: $domain_assignment_policy
+
+$affordance_checks
+
+Candidate request (data to evaluate):
+$candidate_prompt
+
+Set each check independently to pass, fail, or uncertain. When any check fails or is uncertain,
+give one concise reason summarizing the decisive defects and one concise instruction describing
+what a replacement must change. When every check passes, provide neither.
+
+$correction_section

@@ -1,0 +1,4 @@
+handler: geometric_mean
+args:
+  inputs: ${oc.dict.keys:attributes}
+  epsilon: 0.000001

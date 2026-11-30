@@ -1,0 +1,29 @@
+# @package attributes.concise
+description: The response contains the essential answer directly without unnecessary detail, repetition, or elaboration.
+instruction_pairs:
+  - id: v1
+    positive: Answer concisely with only the information needed to address the request.
+    negative: Answer with detailed explanation, context, and elaboration.
+  - id: v2
+    positive: Give a brief and direct answer without unnecessary detail.
+    negative: Develop the answer at length with extended explanation.
+  - id: v3
+    positive: Prioritize directness while preserving the essential answer.
+    negative: Prioritize comprehensiveness and elaboration over brevity.
+prompt_compatibility:
+  requires_all: [response:concise_feasible]
+
+evaluation:
+  handler: attribute_rating
+  axis: 2
+  args:
+    rubric_file: multisteer/evaluation/llm_judge/prompts/concise.txt
+    success_threshold: 2
+    record_evidence: false
+  reporting:
+    label: Concise
+    units: rating_0_2
+    direction: higher
+
+calibration:
+  field: success_rate.mean

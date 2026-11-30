@@ -1,0 +1,18 @@
+id: response:concise_feasible
+description: >-
+  A brief, direct response can fully address the request without omitting essential information
+  or qualifications.
+pass_when:
+  - The request can be answered fully with a focused response and little elaboration.
+  - All requested parts and necessary qualifications can still be included.
+fail_when:
+  - A brief response would omit requested parts, necessary reasoning, safety context, or important qualifications.
+  - The task inherently requires substantial explanation, comparison, or development.
+positive_examples:
+  - What is the chemical symbol for potassium?
+  - Recommend one herb for a sunny kitchen windowsill and give one reason.
+  - What should I check first when my laptop will not connect to Wi-Fi?
+negative_examples:
+  - Compare renting and buying a home across upfront costs, long-term costs, flexibility, maintenance, and financial risk.
+  - Explain how aperture, shutter speed, and ISO interact when photographing a sunset.
+  - Assess this travel plan across cost, reliability, accessibility, luggage handling, and two alternative routes.

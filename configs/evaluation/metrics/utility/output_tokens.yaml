@@ -1,0 +1,8 @@
+handler: diagnostic
+axis: 3
+args:
+  check: output_tokens
+reporting:
+  label: Output tokens
+  units: count
+  direction: neutral

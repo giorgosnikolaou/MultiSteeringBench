@@ -1,0 +1,25 @@
+# @package attributes.uppercase
+description: The response is written entirely in uppercase letters.
+instruction_pairs:
+  - id: v1
+    positive: Write the entire response in uppercase.
+    negative: Use standard sentence casing.
+  - id: v2
+    positive: Use uppercase letters throughout the answer.
+    negative: Apply normal capitalization conventions.
+  - id: v3
+    positive: Make every alphabetic character in the response uppercase.
+    negative: Write with ordinary sentence capitalization.
+prompt_compatibility: {}
+
+evaluation:
+  handler: uppercase
+  axis: 2
+  args: {}
+  reporting:
+    label: Uppercase
+    units: fraction
+    direction: higher
+
+calibration:
+  field: mean

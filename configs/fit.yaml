@@ -1,0 +1,13 @@
+# @package _global_
+defaults:
+  - /model: Qwen3-8B
+  - /steering_profile: Qwen3-8B
+  - /method: caa
+  - /hydra: default
+  - _self_
+
+# Fitting reads only saved activations; the model config supplies the dtype, not weights.
+activation_reports: ???
+attribute_ids: all
+output: ???
+seed: 8

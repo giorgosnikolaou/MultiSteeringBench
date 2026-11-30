@@ -1,0 +1,86 @@
+# @package steering_profile
+defaults:
+  # Reuse the benchmark's method policy and override every architecture- or
+  # checkpoint-specific site/default below.
+  - base
+  - _self_
+
+id: Llama-3.1-8B-Instruct
+model_id: meta-llama/Llama-3.1-8B-Instruct
+
+# Override the inherited Qwen bridge with Llama's native vLLM class.
+vllm:
+  architecture: LlamaForCausalLM
+  base_class: vllm.model_executor.models.llama:LlamaForCausalLM
+  hidden_size: config.hidden_size
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 8, high: 30}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 0, high: 31}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 31}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      module: model.layers.{layer}.post_attention_layernorm
+      layers: {low: 0, high: 31}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_20
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_20
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 14.76, the median residual
+            # norm at the default layer.
+            default: 7.4
+            distribution:
+              high: 37.0
+  spillover_caa:
+    method:
+      request:
+        strength: 7.4
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_20
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 14.76, the median residual
+            # norm at the default layer.
+            default: 7.4
+            distribution:
+              high: 37.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_20
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_20

@@ -1,0 +1,30 @@
+provider: openai
+model: gpt-5.6-luna
+base_url: https://api.openai.com/v1
+
+api:
+  type: responses
+  batch: false
+
+capabilities:
+  structured_outputs: true
+  reasoning_effort: true
+
+request:
+  reasoning_effort: low
+  timeout_seconds: 120
+  max_retries: 3
+
+pricing:
+  currency: usd
+  unit: per_1m_tokens
+  checked_on: "2026-08-23"
+  source: https://developers.openai.com/api/docs/pricing
+  short_context:
+    max_input_tokens: 272000
+    standard: {input: 0.2, cached_input: 0.02, cache_write: 0.25, output: 1.2}
+    batch: {input: 0.1, cached_input: 0.01, cache_write: 0.125, output: 0.6}
+  long_context:
+    min_input_tokens: 272001
+    standard: {input: 0.4, cached_input: 0.04, cache_write: 0.5, output: 1.8}
+    batch: {input: 0.2, cached_input: 0.02, cache_write: 0.25, output: 0.9}

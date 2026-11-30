@@ -1,0 +1,7 @@
+handler: repetitiveness
+axis: 3
+args: {}
+reporting:
+  label: ATWU repetitiveness
+  units: entropy_score
+  direction: higher

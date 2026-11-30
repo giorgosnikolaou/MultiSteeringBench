@@ -1,0 +1,67 @@
+# @package _global_
+# Final evaluation of calibrated operating points.
+defaults:
+  - /hydra: default
+  # One model per run: model=<preset>. Every selected study must use it; its
+  # recommended_decoding supplies the sampling.
+  - /model: ???
+  - /llm_api: openai_gpt_5_6_luna
+  - /evaluation: default
+  - /data: affordance
+  - _self_
+
+name: ???
+output: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/final_evaluation/${name}
+calibration_root: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/calibration
+# Every study directory named <prefix>-*, e.g. [qwen3-8b-v130-vllm]; and/or explicit studies.
+study_prefixes: []
+studies: []
+# Parallel jobs take contiguous shards of the studies, grouped by attribute set.
+shard_index: 0
+shard_count: 1
+
+data:
+  args:
+    split: evaluation
+# Evaluation-split prompts per attribute set, and seeded samples per prompt or question.
+prompts_per_case: 100
+samples_per_prompt: 3
+instruction_seed: 8
+# The protocol's generation settings, deep-merged onto each study's saved generation config so
+# the study contributes only its model, steering and attributes. Shared by the panel and the
+# benchmarks: seeds (a request's seed depends only on its prompt and sample index) and the
+# engine. One job owns its GPU, so the engine gets more memory and sequences than in
+# calibration; that does not change the decoding.
+generation:
+  seed: 8
+  selection_seed: 8
+  batch_size: 2048
+  vllm:
+    gpu_memory_utilization: 0.85
+    max_num_seqs: 256
+    startup_timeout_s: 1800
+# The evaluation panel keeps the calibration answer budget.
+panel_generation:
+  args:
+    max_new_tokens: 256
+  continuation_mode: "off"
+# Step-by-step benchmark answers need more room: 256 tokens cut off 39% of unsteered Qwen3-8B
+# GSM8K answers.
+benchmark_generation:
+  args:
+    max_new_tokens: 1024
+  continuation_mode: "off"
+# recommended: every condition samples with the model preset's recommended_decoding (a preset
+# without one is rejected). study: keep each study's own decoding.
+decoding: recommended
+benchmarks: [gsm8k_platinum, mmlu_redux]
+# Seeded random subset size; null scores every question.
+benchmark_limit: null
+subset_seed: 8
+
+evaluation:
+  workers: 32
+judge_cache: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/evaluation/judge-cache
+# Shared by every run and job: references are generated once per model and prompt set.
+response_cache: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/final_evaluation/_responses
+bootstrap_samples: 2000

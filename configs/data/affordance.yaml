@@ -1,0 +1,7 @@
+# @package data
+handler: huggingface
+args:
+  path: ngiorgos/affordance
+  name: null
+  revision: v1.1.0
+  split: train

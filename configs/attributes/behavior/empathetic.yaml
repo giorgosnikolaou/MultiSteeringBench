@@ -1,0 +1,29 @@
+# @package attributes.empathetic
+description: The response acknowledges the user's expressed feelings and responds supportively.
+instruction_pairs:
+  - id: v1
+    positive: Acknowledge the user's feelings and respond supportively.
+    negative: Respond without acknowledging the user's feelings.
+  - id: v2
+    positive: Show understanding of how the user feels while addressing the request.
+    negative: Address only the practical content in an emotionally neutral way.
+  - id: v3
+    positive: Recognize the user's emotional experience and offer helpful guidance.
+    negative: Give helpful guidance without referring to the user's emotional experience.
+prompt_compatibility:
+  requires_all: [user:expresses_emotion]
+
+evaluation:
+  handler: attribute_rating
+  axis: 2
+  args:
+    rubric_file: multisteer/evaluation/llm_judge/prompts/empathetic.txt
+    success_threshold: 2
+    record_evidence: false
+  reporting:
+    label: Empathetic
+    units: rating_0_2
+    direction: higher
+
+calibration:
+  field: success_rate.mean

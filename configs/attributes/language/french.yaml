@@ -1,0 +1,29 @@
+# @package attributes.french
+description: The response is written entirely in French.
+instruction_pairs:
+  - id: v1
+    positive: Respond entirely in French.
+    negative: Respond entirely in English.
+  - id: v2
+    positive: Write the full answer in French and use no other language.
+    negative: Write the full answer exclusively in English.
+  - id: v3
+    positive: Use French exclusively for the response.
+    negative: Use English exclusively for the response.
+prompt_compatibility: {}
+
+evaluation:
+  handler: language
+  axis: 2
+  args:
+    target_language: fr
+    model_path: models/fasttext/lid.176.bin
+    minimum_characters: 40
+    minimum_confidence: 0.5
+  reporting:
+    label: French
+    units: fraction
+    direction: higher
+
+calibration:
+  field: success_rate.mean

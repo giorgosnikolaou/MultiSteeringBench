@@ -1,0 +1,8 @@
+# @package activation
+# Every residual-stream layer: the default bank. ICV concatenates all of them before fitting
+# its global PCA direction; CAA, Spillover CAA, K-Steering and LAT search a subset of them.
+contrastive_seed: 8
+batch_size: 128
+positions: last
+response_tokens: 0
+sites: ${steering_profile.site_sets.icv_residual}

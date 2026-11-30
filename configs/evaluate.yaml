@@ -1,0 +1,18 @@
+# @package _global_
+defaults:
+  - /attributes@catalog: default
+  - /llm_api: openai_gpt_5_6_luna
+  - /evaluation: default
+  - /generation: default
+  - /mast
+  - /attributes: null
+  - /data: null
+  - /hydra: default
+  - _self_
+
+mast: null
+input: null
+output: ???
+judge_cache: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/evaluation/judge-cache
+runtime: null
+# Fresh generation runs on the vLLM worker.

@@ -1,0 +1,82 @@
+# @package steering_profile
+defaults:
+  # Same architecture, vLLM class and method policy as gemma-3-4b-it. Only the
+  # depth-dependent sites and defaults (48 layers) change, keeping its depth proportions.
+  - gemma-3-4b-it
+  - _self_
+
+id: gemma-3-12b-it
+model_id: google/gemma-3-12b-it
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 13, high: 46}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 0, high: 47}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: language_model.model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 47}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      # Gemma's post_attention_layernorm normalizes the attention output; the norm in front
+      # of the MLP is pre_feedforward_layernorm.
+      module: language_model.model.layers.{layer}.pre_feedforward_layernorm
+      layers: {low: 0, high: 47}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_27
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_27
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 9037.71, the median residual
+            # norm at the default layer.
+            default: 4500.0
+            distribution:
+              high: 23000.0
+  spillover_caa:
+    method:
+      request:
+        strength: 4500.0
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_27
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 9037.71, the median residual
+            # norm at the default layer.
+            default: 4500.0
+            distribution:
+              high: 23000.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_27
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_27

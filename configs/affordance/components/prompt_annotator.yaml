@@ -1,0 +1,2 @@
+_target_: multisteer.data.affordance.annotation.PromptAnnotator
+_partial_: true

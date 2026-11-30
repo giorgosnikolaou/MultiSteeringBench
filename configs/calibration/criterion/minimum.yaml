@@ -1,0 +1,3 @@
+handler: minimum
+args:
+  inputs: ${oc.dict.keys:attributes}

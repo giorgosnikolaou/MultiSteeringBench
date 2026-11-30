@@ -1,0 +1,21 @@
+# @package method
+handler: k_steering
+args:
+  # Paper architecture and optimization settings. The selected layer is model-specific.
+  fit_site_id: residual_layer_16
+  hidden_dim: 256
+  seed: 8
+  epochs: 30
+  batch_size: 32
+  learning_rate: 1.0e-3
+  # Explicit active-target ablation: add one balanced class from matched negative branches.
+  include_negative_class: false
+
+request:
+  token_scope: all
+  site_ids: {}
+  target_attributes: []  # Calibration fills this with the active MAST attributes.
+  avoid_attributes: []
+  strength: 1.0
+  steps: 1
+  step_size_decay: 1.0

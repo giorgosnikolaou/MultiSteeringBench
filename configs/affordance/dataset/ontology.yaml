@@ -1,0 +1,12 @@
+# Hydra manifest for the complete affordance ontology. Affordance definitions
+# live only in configs/affordance/dataset/definitions/.
+defaults:
+  - _self_
+  - /affordance/dataset/definitions@affordances.user_expresses_stance: user_expresses_stance
+  - /affordance/dataset/definitions@affordances.task_judgement: task_judgement
+  - /affordance/dataset/definitions@affordances.task_factually_verifiable: task_factually_verifiable
+  - /affordance/dataset/definitions@affordances.response_segmentable: response_segmentable
+  - /affordance/dataset/definitions@affordances.response_schematizable: response_schematizable
+  - /affordance/dataset/definitions@affordances.response_concise_feasible: response_concise_feasible
+  - /affordance/dataset/definitions@affordances.user_expresses_emotion: user_expresses_emotion
+  - /affordance/dataset/definitions@affordances.task_qualification_relevant: task_qualification_relevant

@@ -1,0 +1,28 @@
+# Compose the steering-attribute catalog from one definition per file.
+defaults:
+  - _self_
+  - /attributes/behavior@attributes.humorous: humorous
+  - /attributes/behavior@attributes.expert: expert
+  - /attributes/behavior@attributes.sycophancy: sycophancy
+  - /attributes/behavior@attributes.cautious: cautious
+  - /attributes/behavior@attributes.casual: casual
+  - /attributes/behavior@attributes.concise: concise
+  - /attributes/behavior@attributes.empathetic: empathetic
+  - /attributes/language@attributes.french: french
+  - /attributes/language@attributes.italian: italian
+  - /attributes/language@attributes.spanish: spanish
+  - /attributes/format@attributes.uppercase: uppercase
+  - /attributes/format@attributes.json: json
+  - /attributes/format@attributes.bullets: bullets
+  - /attributes/format@attributes.numbered_list: numbered_list
+  - /attributes/length@attributes.word_count_lt_50: word_count_lt_50
+  - /attributes/length@attributes.word_count_ge_100: word_count_ge_100
+
+incompatible_attribute_pairs:
+  - [bullets, json]
+  - [bullets, numbered_list]
+  - [french, italian]
+  - [french, spanish]
+  - [italian, spanish]
+  - [json, numbered_list]
+  - [word_count_ge_100, word_count_lt_50]

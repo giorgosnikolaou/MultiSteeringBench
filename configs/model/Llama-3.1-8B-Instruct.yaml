@@ -1,0 +1,28 @@
+# @package model
+
+model_args:
+  pretrained_model_name_or_path: meta-llama/Llama-3.1-8B-Instruct
+  revision: 0e9e39f249a16976918f6564b8830bc894c89659  # The checkpoint our results were produced with.
+  attn_implementation: sdpa
+  device_map: auto
+  dtype: bfloat16
+  trust_remote_code: false
+
+tokenizer_args:
+  pretrained_model_name_or_path: ${..model_args.pretrained_model_name_or_path}
+  revision: ${..model_args.revision}
+  use_fast: true
+
+template_args:
+  system_prompt: "You are a helpful assistant."
+
+# Activation sites and tuning ranges live in the matching steering profile.
+
+# The developer's recommended sampling for the mode we run, used by evaluations that sample
+# (decoding=recommended); calibration decodes greedily. Not part of the model's identity: it is
+# left out of saved configs and fingerprints.
+# Meta's shipped generation_config.json (sampling, temperature 0.6, top-p 0.9); Meta's published
+# evaluation notes do not state their decoding parameters.
+recommended_decoding:
+  temperature: 0.6
+  top_p: 0.9

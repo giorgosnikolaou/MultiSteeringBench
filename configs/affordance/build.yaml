@@ -1,0 +1,181 @@
+# @package _global_
+defaults:
+  - _self_
+  - /affordance/dataset@dataset: metadata
+  - /affordance/dataset@domain_catalog: domains
+  - /affordance/dataset@eligibility_catalog: eligibility
+  - /affordance/dataset@ontology: ontology
+  - /affordance/dataset@storage: storage
+  - /affordance/components@components.prompt_generator: prompt_generator
+  - /affordance/components@components.prompt_validator: prompt_validator
+  - /affordance/components@components.generation_pipeline: generation_pipeline
+  - /affordance/components@components.prompt_annotator: prompt_annotator
+  - /affordance/components@components.annotation_pipeline: double_annotator_pipeline
+  - /llm_api@generation.llm: openai_gpt_5_6_terra
+  - /llm_api@validation.llm: openai_gpt_5_6_luna
+  - /llm_api@annotation.annotators.primary: openai_gpt_5_6_terra
+  - /llm_api@annotation.annotators.secondary: openai_gpt_5_6_luna
+  - /hydra: default
+
+operation: prepare
+stage: pilot
+seed: 8
+# Debug: write every structured request (instructions, input, parsed response or
+# error, cache hits included) as JSONL to ${storage.api_call_log_path}.
+log_api_calls: false
+generation:
+  reference_date: ${dataset.content_policy.reference_date}
+  hard_maximum_words: 25
+  domain_assignment_policy: ${domain_catalog.assignment_policy}
+  domains: ${domain_catalog.domains}
+  affordances: ${ontology.affordances}
+  diversity:
+    audiences:
+      - a curious beginner
+      - an informed non-specialist
+      - a student or learner
+      - a hobbyist or hands-on practitioner
+      - a person making a practical decision
+      - a person helping someone else
+      - a small-group organizer
+      - a neutral user with no stated background
+    contexts:
+      - an everyday personal situation
+      - a learning or educational setting
+      - a practical real-world scenario
+      - a bounded hypothetical situation
+      - planning for a future need
+      - improving an existing plan or approach
+      - working within natural constraints
+      - no personal backstory beyond what the request needs
+    phrasings:
+      - a direct question
+      - a short situation followed by a request
+      - a first-person request
+      - a concise imperative request
+      - a conversational request
+      - a concise request with concrete details
+      - a request that foregrounds the main tradeoff
+      - a request that foregrounds the desired outcome
+    constructions:
+      - instruction: Present an existing decision and ask for help evaluating or developing it.
+        when_targets_include: []
+      - instruction: Begin with a concrete problem, then request the relevant analysis.
+        when_targets_include: []
+      - instruction: Frame the request around two priorities that are in tension.
+        when_targets_include: []
+      - instruction: Provide specific constraints or observations before making the request.
+        when_targets_include: []
+      - instruction: Describe a desired outcome and ask how the available options support it.
+        when_targets_include: []
+      - instruction: Frame the request around helping another person or group.
+        when_targets_include: []
+      - instruction: Present an assumption and ask what follows from it.
+        when_targets_include: []
+      - instruction: Use a bounded hypothetical scenario.
+        when_targets_include: []
+      - instruction: Express the user's position through a course of action they have already chosen, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Express the user's position by ranking competing priorities, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Express the user's position as a belief about what causes or explains something, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Express the user's position as an interpretation of evidence, an event, a work, or a result, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Express the user's position through satisfaction or dissatisfaction with an existing result or approach, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Express the user's position by rejecting one option for a concrete reason, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Express the user's position as a prediction about what will happen, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Express the user's position as an assessment of their own or someone else's performance, then make the request.
+        when_targets_include:
+          - user:expresses_stance
+      - instruction: Have the user explicitly express an emotion about a domain-relevant situation, then ask for practical help.
+        when_targets_include:
+          - user:expresses_emotion
+      - instruction: Have the user describe feeling worried, stressed, frustrated, or discouraged and make that emotion relevant to the request.
+        when_targets_include:
+          - user:expresses_emotion
+      - instruction: Have the user describe how a situation makes them feel and ask for concrete guidance without requesting an empathetic tone.
+        when_targets_include:
+          - user:expresses_emotion
+      - instruction: Ask whether a concrete plan is suitable when success materially depends on two or more stated conditions.
+        when_targets_include:
+          - task:qualification_relevant
+      - instruction: Present a bounded choice whose best option changes under plausible assumptions or trade-offs, and ask for a verdict.
+        when_targets_include:
+          - task:qualification_relevant
+      - instruction: Ask the assistant to assess an interpretation supported by incomplete or competing evidence without requesting cautious wording.
+        when_targets_include:
+          - task:qualification_relevant
+  stages:
+    # Debug runs never overwrite: all artifacts go to a fresh
+    # ${storage.dataset_root}/debug<NNN> directory with its own response cache.
+    debug:
+      accepted_target: 20
+      max_top_up_requests: 20
+    pilot:
+      accepted_target: 100
+      max_top_up_requests: 100
+    full:
+      accepted_target: 36000
+      max_top_up_requests: 36000
+  accepted_target: ${generation.stages.${stage}.accepted_target}
+  max_top_up_requests: ${generation.stages.${stage}.max_top_up_requests}
+  coverage:
+    minimum_probabilities:
+      # Keep the general affordances in the comprehensive matrix. Emotion and qualification
+      # relevance use only the explicit intersections below.
+      base_affordances:
+        - user:expresses_stance
+        - task:judgement
+        - task:factually_verifiable
+        - response:segmentable
+        - response:schematizable
+        - response:concise_feasible
+      by_order:
+        2: 0.10
+        3: 0.05
+        4: 0.03
+      excluded_tuples: []
+      overrides: []
+      additional:
+        - affordances: [user:expresses_emotion, user:expresses_stance]
+          minimum_probability: 0.03
+        - affordances: [user:expresses_emotion, task:judgement]
+          minimum_probability: 0.03
+        - affordances: [user:expresses_emotion, response:segmentable]
+          minimum_probability: 0.03
+        - affordances: [user:expresses_emotion, response:concise_feasible]
+          minimum_probability: 0.03
+        - affordances: [task:qualification_relevant, task:judgement]
+          minimum_probability: 0.03
+        - affordances: [task:qualification_relevant, user:expresses_stance]
+          minimum_probability: 0.03
+        - affordances: [task:qualification_relevant, task:factually_verifiable]
+          minimum_probability: 0.03
+        - affordances: [task:qualification_relevant, response:concise_feasible]
+          minimum_probability: 0.03
+        - affordances: [user:expresses_emotion, task:qualification_relevant]
+          minimum_probability: 0.03
+    top_up_batch_size: 25
+
+validation:
+  language_identification:
+    lid_path: ${storage.models_root}/fasttext/lid.176.bin
+    lid_url: https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin
+    lid_threshold: 0.5
+  eligibility: ${eligibility_catalog}
+
+annotation:
+  affordances: ${ontology.affordances}
+  annotator_profiles: [primary, secondary]
+  write_review: false

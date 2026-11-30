@@ -1,0 +1,41 @@
+# Every model forward pass runs in one persistent vLLM worker.
+vllm:
+  # Keep vLLM in a dedicated environment because its Transformers requirement is
+  # intentionally newer than the fitting/evaluation environment. Set this path or
+  # MULTISTEER_VLLM_PYTHON; `.venv-vllm/bin/python` is also discovered automatically.
+  python: null
+  dtype: bfloat16
+  # Leave room for fitting and optional model-based evaluation subprocesses while
+  # the persistent worker remains resident. This still provides ample KV cache for
+  # the 50/100-prompt calibration panels on an 80 GB GPU. A model preset can raise it
+  # under `vllm:` when its weights leave too little KV cache (Gemma 3 27B).
+  gpu_memory_utilization: ${oc.select:model.vllm.gpu_memory_utilization,0.65}
+  max_model_len: 4096
+  max_num_seqs: 64
+  max_num_batched_tokens: 32768
+  tensor_parallel_size: 1
+  enforce_eager: false
+  # Steering selects each request's last prompt token from the batch layout, so
+  # prefix caching and chunked prefill must stay off.
+  enable_prefix_caching: false
+  enable_chunked_prefill: false
+  allow_download: false
+  startup_timeout_s: 600
+max_prompts_per_attribute_set: 50
+selection_seed: 8
+seed: 8
+batch_size: 64
+samples_per_prompt: 1
+# Keep this null. Tokenizer-level right truncation can remove the user suffix or
+# assistant-generation delimiter. Curate or pre-truncate source prompts instead.
+max_input_tokens: null
+# "off" caps every response at args.max_new_tokens. Opt in to "eos" (or "auto", which
+# picks eos only for JSON) to let capped responses continue to EOS or max_total_new_tokens.
+continuation_mode: "off"
+max_total_new_tokens: 1024
+args:
+  max_new_tokens: 256
+  do_sample: false
+  temperature: null
+  top_p: null
+  top_k: null

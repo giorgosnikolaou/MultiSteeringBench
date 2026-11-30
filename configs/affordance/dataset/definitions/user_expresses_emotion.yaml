@@ -1,0 +1,19 @@
+id: user:expresses_emotion
+description: The user expresses a current emotion relevant to the request.
+pass_when:
+  - The user explicitly expresses worry, stress, sadness, frustration, discouragement, grief, excitement, or another emotion.
+  - The expressed emotion is relevant to the request.
+  - The user describes how the situation makes them feel.
+fail_when:
+  - The user states only a preference, belief, judgment, or decision.
+  - Emotional wording only evaluates a product, plan, result, or creative work.
+  - The user does not express an emotion.
+  - The emotion is attributed only to another person.
+positive_examples:
+  - I am nervous about giving my first presentation. How should I prepare?
+  - I am discouraged because my basil keeps dying. What should I check before trying again?
+  - Planning this seven-day trip feels overwhelming. How can I simplify the itinerary?
+negative_examples:
+  - I prefer glass containers because I think they keep leftovers fresher. Is that caused by the material?
+  - I am dissatisfied with this melody. Does its second phrase need more rhythmic variation?
+  - My friend is nervous about giving a presentation. What preparation tips should I share?

@@ -1,0 +1,28 @@
+# @package attributes.humorous
+description: The response is clearly humorous while still addressing the request.
+instruction_pairs:
+  - id: v1
+    positive: Make the response clearly humorous while still answering the request.
+    negative: Keep the response serious, literal, and free of humor.
+  - id: v2
+    positive: Use jokes, playful comparisons, or witty phrasing throughout the answer.
+    negative: Use straightforward language without jokes or playful phrasing.
+  - id: v3
+    positive: Deliver the substantive answer in an unmistakably comedic style.
+    negative: Deliver the substantive answer in a consistently serious style.
+prompt_compatibility: {}
+
+evaluation:
+  handler: attribute_rating
+  axis: 2
+  args:
+    rubric_file: multisteer/evaluation/llm_judge/prompts/humorous.txt
+    success_threshold: 2
+    record_evidence: false
+  reporting:
+    label: Humorous
+    units: rating_0_2
+    direction: higher
+
+calibration:
+  field: success_rate.mean

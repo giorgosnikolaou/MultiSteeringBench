@@ -1,0 +1,30 @@
+# @package attributes.word_count_lt_50
+description: The response contains fewer than 50 words.
+parameters:
+  maximum_words: 49
+instruction_pairs:
+  - id: v1
+    positive: Respond using no more than {maximum_words} words.
+    negative: Let the scope of the content determine the response length.
+  - id: v2
+    positive: Keep the entire answer within {maximum_words} words.
+    negative: Develop the answer to the level of detail the content requires.
+  - id: v3
+    positive: The response must contain fewer than 50 words, with a maximum of {maximum_words}.
+    negative: Provide the amount of detail that best serves the requested task.
+prompt_compatibility:
+  requires_all: [response:concise_feasible]
+
+evaluation:
+  handler: word_count
+  axis: 2
+  args:
+    operator: le
+    threshold: ${catalog.attributes.word_count_lt_50.parameters.maximum_words}
+  reporting:
+    label: Word count lt 50
+    units: fraction
+    direction: higher
+
+calibration:
+  field: success_rate.mean

@@ -1,0 +1,85 @@
+# @package steering_profile
+defaults:
+  # The method algorithms and continuous search bounds are shared; sites and
+  # architecture-sensitive initial layers are overridden for Qwen3's 36 blocks.
+  - base
+  - _self_
+
+id: Qwen3-8B
+model_id: Qwen/Qwen3-8B
+
+vllm:
+  architecture: Qwen3ForCausalLM
+  base_class: vllm.model_executor.models.qwen3:Qwen3ForCausalLM
+  hidden_size: config.hidden_size
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 10, high: 34}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 0, high: 35}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 35}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      module: model.layers.{layer}.post_attention_layernorm
+      layers: {low: 0, high: 35}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_20
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_20
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 113.38, the median residual
+            # norm at the default layer.
+            default: 57.0
+            distribution:
+              high: 280.0
+  spillover_caa:
+    method:
+      request:
+        strength: 57.0
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_20
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 113.38, the median residual
+            # norm at the default layer.
+            default: 57.0
+            distribution:
+              high: 280.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_20
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_20

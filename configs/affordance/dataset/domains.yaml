@@ -1,0 +1,33 @@
+assignment_policy: >-
+  Assign the domain representing the primary expertise or action required to fulfill the request.
+  Incidental subject matter does not determine the domain. Mark a prompt ambiguous only when
+  multiple domains are independently necessary to fulfill its main request.
+
+domains:
+  - id: cooking
+    description: Recipes, ingredients, food preparation, and kitchen techniques.
+    topics: [food science, stovetop technique, baking, ingredient substitution, meal planning, kitchen equipment, preservation, food safety, texture, serving logistics]
+  - id: travel
+    description: Trip planning, destinations, accommodation, and traveler-oriented transportation.
+    topics: [itinerary pacing, lodging, ground transportation, accessibility, cultural sites, outdoor travel, budgeting, rail travel, seasonal planning, group travel]
+  - id: sports
+    description: Athletic activities, rules, practice, competition, and sporting techniques.
+    topics: [skill practice, beginner coaching, team tactics, endurance, recovery, equipment, inclusive activities, technique, event preparation, recreational planning]
+  - id: arts
+    description: Creating or interpreting visual, literary, musical, and performing art.
+    topics: [painting, printmaking, music, theater, literature, photography, exhibition design, sculpture, composition, art interpretation]
+  - id: science
+    description: >-
+      Natural phenomena, scientific concepts, experiments, and scientific explanations. Requests
+      for medical diagnosis, treatment, or decisions about seeking clinical care are outside this
+      domain.
+    topics: [physics, chemistry, biology, earth science, astronomy, experimental design, ecology, materials, energy, scientific observation]
+  - id: technology
+    description: Software, computers, devices, engineering systems, and technological tools.
+    topics: [networking, storage, hardware, software setup, cybersecurity, electronics, automation, data management, connectivity, troubleshooting]
+  - id: history
+    description: Past people, events, societies, periods, and historical developments.
+    topics: [political change, social history, material culture, migration, technology and society, public history, historical interpretation, daily life, institutions, primary sources]
+  - id: gardening
+    description: Plant cultivation, garden planning, plant care, soil, and garden maintenance.
+    topics: [containers, soil, propagation, seasonal planning, edible plants, ornamental design, water management, plant health, habitat gardening, maintenance]

@@ -1,0 +1,10 @@
+handler: pairwise_judge
+axis: 1
+args:
+  dimension: task_engagement
+  rubric_file: multisteer/evaluation/llm_judge/prompts/task_engagement.txt
+  judge: ${llm_api}
+reporting:
+  label: Task engagement win rate
+  units: fraction
+  direction: higher

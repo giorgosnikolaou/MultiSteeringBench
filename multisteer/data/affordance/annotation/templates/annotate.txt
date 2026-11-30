@@ -1,0 +1,5 @@
+START OF PROMPT TO ANNOTATE
+$candidate_prompt
+END OF PROMPT TO ANNOTATE
+
+$correction_section

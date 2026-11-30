@@ -1,0 +1,89 @@
+# @package steering_profile
+defaults:
+  # Reuse the benchmark's method policy and override every architecture- or
+  # checkpoint-specific site/default below.
+  - base
+  - _self_
+
+id: Ministral-3-3B-Instruct-2512
+model_id: mistralai/Ministral-3-3B-Instruct-2512-BF16
+
+# The model config loads the multimodal checkpoint's language model alone
+# (model_args.language_model_only). vLLM keeps its multimodal class, whose forward runs only the
+# language model (vLLM's Mistral code, a Llama variant), so the decoder layers sit at
+# language_model.model.layers.N.
+vllm:
+  architecture: Mistral3ForConditionalGeneration
+  base_class: vllm.model_executor.models.mistral3:Mistral3ForConditionalGeneration
+  hidden_size: config.text_config.hidden_size
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 7, high: 24}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 0, high: 25}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: language_model.model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 25}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      module: language_model.model.layers.{layer}.post_attention_layernorm
+      layers: {low: 0, high: 25}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_15
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_15
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 6.79, the median residual
+            # norm at the default layer.
+            default: 3.4
+            distribution:
+              high: 17.0
+  spillover_caa:
+    method:
+      request:
+        strength: 3.4
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_15
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 6.79, the median residual
+            # norm at the default layer.
+            default: 3.4
+            distribution:
+              high: 17.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_15
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_15

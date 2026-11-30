@@ -1,0 +1,198 @@
+# @package steering_profile
+# Shared base of every model profile: method algorithms, continuous search bounds and default
+# site layouts (originally the Qwen2.5-7B-Instruct profile). It is not a profile on its own:
+# each model profile inherits it, sets `id` and `model_id`, and overrides its architecture,
+# sites, default layers and scales.
+
+# vLLM integration. The runtime has no model-specific code: it subclasses this native
+# class and hooks the configured sites. `component: residual` output sites read the
+# residual stream, which vLLM decoder layers return as (delta, residual); other sites
+# read the module's leading output tensor (e.g. fused RMSNorm) or its first input.
+vllm:
+  architecture: Qwen2ForCausalLM
+  base_class: vllm.model_executor.models.qwen2:Qwen2ForCausalLM
+  hidden_size: config.hidden_size
+
+# Templates generate the concrete, auditable site definitions used by extraction.
+# Layer bounds are inclusive.
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 8, high: 26}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 0, high: 27}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: model.layers.{layer}.input_layernorm
+      # At prompt-last extraction, layer 0 has not mixed context yet: the shared
+      # assistant-marker token makes every contrast exactly identical here.
+      layers: {low: 1, high: 27}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      module: model.layers.{layer}.post_attention_layernorm
+      layers: {low: 0, high: 27}
+      component: mlp
+      capture: output
+
+site_sets:
+  caa_residual: ${activation_sites:${steering_profile.site_templates.caa_residual}}
+  icv_residual: ${activation_sites:${steering_profile.site_templates.icv_residual}}
+  orbit_pre_norm: ${activation_sites:${steering_profile.site_templates.orbit_pre_norm}}
+
+# This is the shared tuning policy; model profiles override its model-specific values.
+# Method YAML files retain only model-independent algorithm settings and reference these
+# calibration blocks.
+methods:
+  caa:
+    activation_site_set: caa_residual
+    calibration:
+      enqueue_defaults: true
+      request:
+        shared:
+          layer:
+            target: method.request.site_ids
+            broadcast: active_attributes
+            default: residual_layer_16
+            distribution:
+              _target_: optuna.distributions.CategoricalDistribution
+              choices: ${site_ids:${steering_profile.site_sets.caa_residual}}
+            values: ${singleton_site_values:${steering_profile.site_sets.caa_residual}}
+        per_attribute:
+          scale:
+            target: method.request.scales
+            default: 1.0
+            distribution:
+              _target_: optuna.distributions.FloatDistribution
+              low: 0.0
+              high: 10.0
+        overrides: {}
+
+  lat:
+    activation_site_set: caa_residual
+    calibration:
+      enqueue_defaults: true
+      request:
+        shared:
+          layer:
+            target: method.request.site_ids
+            broadcast: active_attributes
+            default: residual_layer_16
+            distribution:
+              _target_: optuna.distributions.CategoricalDistribution
+              choices: ${site_ids:${steering_profile.site_sets.caa_residual}}
+            values: ${singleton_site_values:${steering_profile.site_sets.caa_residual}}
+        per_attribute:
+          scale:
+            target: method.request.scales
+            default: 10.0
+            distribution:
+              _target_: optuna.distributions.FloatDistribution
+              low: 0.0
+              high: 60.0
+        overrides: {}
+
+  icv:
+    activation_site_set: icv_residual
+    calibration:
+      enqueue_defaults: true
+      layer_sweep: false  # edits every layer; no layer to choose
+      request:
+        per_attribute:
+          scale:
+            target: method.request.scales
+            default: 0.1
+            distribution:
+              _target_: optuna.distributions.FloatDistribution
+              low: 1.0e-3
+              high: 100.0
+              log: true
+        overrides: {}
+
+  spillover_caa:
+    activation_site_set: caa_residual
+    method:
+      request:
+        strength: 10.0
+    calibration:
+      enqueue_defaults: true
+      request:
+        shared:
+          layer:
+            target: method.request.site_ids
+            broadcast: active_attributes
+            default: residual_layer_16
+            distribution:
+              _target_: optuna.distributions.CategoricalDistribution
+              choices: ${site_ids:${steering_profile.site_sets.caa_residual}}
+            values: ${singleton_site_values:${steering_profile.site_sets.caa_residual}}
+          strength:
+            target: method.request.strength
+            default: 10.0
+            distribution:
+              _target_: optuna.distributions.FloatDistribution
+              low: 0.0
+              high: 45.0
+        per_attribute:
+          preference:
+            target: method.request.preferences
+            default: 1.0
+        overrides: {}
+
+  k_steering:
+    activation_site_set: caa_residual
+    method:
+      args:
+        fit_site_id: residual_layer_16
+    calibration:
+      enqueue_defaults: true
+      fit:
+        shared:
+          site:
+            target: method.args.fit_site_id
+            default: residual_layer_16
+            distribution:
+              _target_: optuna.distributions.CategoricalDistribution
+              choices: ${site_ids:${steering_profile.site_sets.caa_residual}}
+        overrides: {}
+      request:
+        shared:
+          strength:
+            target: method.request.strength
+            default: 1.0
+            distribution:
+              _target_: optuna.distributions.FloatDistribution
+              low: 0.1
+              high: 1024.0
+              log: true
+        overrides: {}
+
+  orbit:
+    activation_site_set: orbit_pre_norm
+    calibration:
+      enqueue_defaults: true
+      layer_sweep: false  # edits every profile site; no layer to choose
+      initial_trials:
+        - boost: 0.15
+      request:
+        shared:
+          boost:
+            target: method.request.boost_coefficient
+            default: 0.0
+            distribution:
+              _target_: optuna.distributions.FloatDistribution
+              low: 0.0
+              high: 0.2
+        per_attribute:
+          weight:
+            target: method.request.weights
+            default: 1
+        overrides: {}
+

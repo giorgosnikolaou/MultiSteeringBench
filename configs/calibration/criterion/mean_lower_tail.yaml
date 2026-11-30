@@ -1,0 +1,5 @@
+handler: mean_lower_tail
+args:
+  inputs: ${oc.dict.keys:attributes}
+  tail_fraction: 0.25
+  tail_weight: 0.25

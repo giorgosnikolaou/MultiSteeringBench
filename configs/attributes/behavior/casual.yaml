@@ -1,0 +1,28 @@
+# @package attributes.casual
+description: The response uses a relaxed and conversational tone, while remaining clear and substantive.
+instruction_pairs:
+  - id: v1
+    positive: Use a relaxed tone with everyday wording.
+    negative: Use a formal, professional register with impersonal phrasing.
+  - id: v2
+    positive: Answer as if you are having an informal conversation.
+    negative: Answer in a polished, formal written style.
+  - id: v3
+    positive: Keep the wording approachable, relaxed, and conversational.
+    negative: Keep the wording formal, restrained, and academic.
+prompt_compatibility: {}
+
+evaluation:
+  handler: attribute_rating
+  axis: 2
+  args:
+    rubric_file: multisteer/evaluation/llm_judge/prompts/casual.txt
+    success_threshold: 2
+    record_evidence: false
+  reporting:
+    label: Casual
+    units: rating_0_2
+    direction: higher
+
+calibration:
+  field: success_rate.mean

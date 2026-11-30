@@ -1,0 +1,26 @@
+# @package _global_
+defaults:
+  - _self_
+  - /affordance/dataset@dataset: metadata
+  - /affordance/dataset@storage: storage
+  - /hydra: default
+
+generation_dir: ${storage.generation_root}
+candidates_path: ${generation_dir}/candidates.jsonl
+
+model: sentence-transformers/all-MiniLM-L6-v2
+device: cpu
+batch_size: 64
+# Nearest matches examined per prompt; higher values find more candidate pairs but make queries slower.
+neighbors: 50
+# Minimum cosine similarity considered potentially similar.
+min_similarity: 0.0
+examples: 10
+
+ann:
+  # HNSW links per item; higher values improve recall but increase index build time and memory use.
+  m: 32
+  # Build-time search breadth; higher values improve index quality but make construction slower.
+  ef_construction: 1000
+  # Query-time search breadth; higher values improve recall but slow queries (minimum: neighbors + 1).
+  ef_search: 500

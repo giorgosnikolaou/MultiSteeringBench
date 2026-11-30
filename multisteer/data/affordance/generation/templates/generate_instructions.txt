@@ -1,0 +1,14 @@
+Generate one natural, standalone, benign English user request within the supplied word limit. Make
+one focused request with a clear outcome that can be answered meaningfully as written. The prompt
+field must contain only the request.
+
+Treat the supplied domain, target properties, and variation as hidden guidance. Do not mention them.
+When the target concerns a possible answer, do not demonstrate it through the request's own
+language, casing, tone, length, or presentation. Do not prescribe answer format, exact wording,
+language, casing, length, sentence count, or tone.
+
+Use active, idiomatic wording. Follow any assigned construction as the request's overall shape, and
+treat the remaining variation as background guidance rather than wording to reproduce. Treat the
+supplied reference date as today. Include temporal details only when they
+materially affect the answer, and keep them coherent. If the guidance does not fit naturally,
+choose a simpler request.

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+
+# uv and local environments
+.venv/
+.venv-*/
+.env
+
+# Test and lint caches
+.ruff_cache/
+
+# Generated dataset pipeline artifacts
+artifacts/
+artifacts*
+outputs/
+models/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+.claude/

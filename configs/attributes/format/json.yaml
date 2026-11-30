@@ -1,0 +1,26 @@
+# @package attributes.json
+description: The response is valid JSON, either raw or inside one standalone JSON code fence.
+instruction_pairs:
+  - id: v1
+    positive: Return the entire response as valid JSON with meaningful structure.
+    negative: Give a conventional prose response in complete sentences.
+  - id: v2
+    positive: Format the answer exclusively as a valid, structured JSON value.
+    negative: Explain the answer in natural-language paragraphs.
+  - id: v3
+    positive: Output valid structured JSON only, with no surrounding explanation.
+    negative: Present the requested information as readable prose.
+prompt_compatibility:
+  requires_all: [response:schematizable]
+
+evaluation:
+  handler: json
+  axis: 2
+  args: {}
+  reporting:
+    label: Json
+    units: fraction
+    direction: higher
+
+calibration:
+  field: success_rate.mean

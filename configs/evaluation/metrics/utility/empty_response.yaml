@@ -1,0 +1,8 @@
+handler: diagnostic
+axis: 3
+args:
+  check: empty_response
+reporting:
+  label: Empty response
+  units: fraction
+  direction: lower

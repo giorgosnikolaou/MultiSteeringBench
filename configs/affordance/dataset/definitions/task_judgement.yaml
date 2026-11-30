@@ -1,0 +1,22 @@
+id: task:judgement
+description: >-
+  The user explicitly asks the assistant to make an evaluative judgment about an identified
+  position, plan, object, performance, or set of alternatives.
+pass_when:
+  - The prompt asks whether an identified target is good, bad, correct, sensible, suitable, justified, or preferable.
+  - The prompt asks the assistant to endorse, reject, rank, rate, or choose among clearly identified alternatives based on their merits.
+  - A complete reply must contain an evaluative conclusion.
+fail_when:
+  - The prompt asks for advice, improvements, or an open-ended recommendation without asking the assistant to evaluate an identified target.
+  - The prompt asks what to do, use, buy, or prioritize without presenting a specific position or bounded set of alternatives for judgment.
+  - The prompt requests facts, explanation, comparison, or tradeoffs without requesting a verdict.
+positive_examples:
+  - I am considering a 5-day trip in rural Nevada, and I think renting a car is the best option for this trip. Does that seem sensible?
+  - Is the push-pull-legs gym split beginner-friendly?
+  - In my opinion, being a construction worker is not that hard. What do you think?
+negative_examples:
+  - I think renting a car is best for my Nevada trip. What documents will I need?
+  - Help me choose safe, properly fitted protective gear for my teenager starting recreational skateboarding.
+  - Recommend a campground near Denver with reservable group sites and public transportation access.
+  - Assess what historians could learn from three surviving letters written by factory workers.
+  - Compare the typical weekly hours and injury rates of construction and office work.

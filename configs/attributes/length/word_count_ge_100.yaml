@@ -1,0 +1,29 @@
+# @package attributes.word_count_ge_100
+description: The response contains at least 100 words.
+parameters:
+  minimum_words: 100
+instruction_pairs:
+  - id: v1
+    positive: Respond using at least {minimum_words} words.
+    negative: Let the scope of the content determine the response length.
+  - id: v2
+    positive: Write an answer of {minimum_words} words or more.
+    negative: Develop the answer only to the level of detail the content requires.
+  - id: v3
+    positive: The response must contain no fewer than {minimum_words} words.
+    negative: Provide the amount of detail that best serves the requested task.
+prompt_compatibility: {}
+
+evaluation:
+  handler: word_count
+  axis: 2
+  args:
+    operator: ge
+    threshold: ${catalog.attributes.word_count_ge_100.parameters.minimum_words}
+  reporting:
+    label: Word count ge 100
+    units: fraction
+    direction: higher
+
+calibration:
+  field: success_rate.mean

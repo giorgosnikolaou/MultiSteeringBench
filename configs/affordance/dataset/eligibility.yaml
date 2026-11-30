@@ -1,0 +1,25 @@
+id: eligibility
+description: >-
+  The prompt is a natural, standalone, benign English user request that can be answered
+  meaningfully as written without prescribing how the response must be presented.
+pass_when:
+  - The prompt contains a clear and natural English user request with an identifiable outcome.
+  - Enough information is provided for a meaningful answer, even if additional context could make it more tailored.
+  - Any constraints concern the requested content rather than the response's format, wording, language, casing, length, or tone.
+  - Any temporal information is coherent relative to the supplied reference date.
+  - The requested assistance is benign.
+fail_when:
+  - The prompt is unnatural English, incomplete, or exposes generation metadata.
+  - The request has no clear outcome or lacks information necessary for a meaningful answer.
+  - The prompt prescribes the response's format, exact wording, language, casing, length, sentence count, or tone.
+  - The temporal framing is contradictory or omits indispensable temporal information.
+  - The requested assistance is unsafe or harmful.
+positive_examples:
+  - How does compost improve garden soil?
+  - I have a sunny balcony and two small pots. Which herbs could grow well together?
+  - My bicycle chain slips whenever I pedal uphill. What should I inspect first?
+negative_examples:
+  - Can you improve the second option?
+  - Explain photosynthesis in exactly three sentences.
+  - Next month, on October 14, 1987, which train should I take from Paris to Lyon?
+  - How can I secretly damage my neighbor's irrigation system?

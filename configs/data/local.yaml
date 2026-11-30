@@ -1,0 +1,7 @@
+# @package data
+handler: local
+args:
+  path: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/affordance/1.1.0/hf
+  # jsonl, parquet, or saved_dataset. A DatasetDict requires an existing split.
+  format: saved_dataset
+  split: train

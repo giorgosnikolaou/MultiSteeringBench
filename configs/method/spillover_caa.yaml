@@ -1,0 +1,10 @@
+# @package method
+handler: spillover_caa
+args:
+  pooling: last  # mean requires full-sequence activations (activation.positions=all).
+
+request:
+  token_scope: last
+  site_ids: {}
+  preferences: {}
+  regularization: 0.0

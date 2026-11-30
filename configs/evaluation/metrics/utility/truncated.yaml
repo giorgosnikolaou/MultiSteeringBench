@@ -1,0 +1,8 @@
+handler: diagnostic
+axis: 3
+args:
+  check: truncated
+reporting:
+  label: Truncated
+  units: fraction
+  direction: lower

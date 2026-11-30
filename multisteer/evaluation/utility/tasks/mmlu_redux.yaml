@@ -1,0 +1,28 @@
+# MMLU-Redux 2.0, questions the annotators marked ok (5,330 of 5,700), zero-shot generative.
+# The prompt is the user message; multisteer renders it with the model's own chat template
+# and system prompt, and its generation config (not generation_kwargs) controls decoding.
+task: multisteer_mmlu_redux
+custom_dataset: !function hooks.mmlu_redux_dataset
+dataset_kwargs:
+  revision: 372ea425445d51e1ba1188c56e5e893f8138621f
+output_type: generate_until
+test_split: test
+num_fewshot: 0
+# Wording from lm-eval's generative mmlu-redux tasks.
+doc_to_text: "{{question.strip()}}\nA. {{choices[0]}}\nB. {{choices[1]}}\nC. {{choices[2]}}\nD. {{choices[3]}}\nPlease respond with the correct letter (A, B, C or D) without any additional comments, only the correct letter:"
+doc_to_target: !function hooks.mmlu_target
+generation_kwargs:
+  until: []
+  do_sample: false
+filter_list:
+  - name: steering-robust
+    filter:
+      - function: custom
+        filter_fn: !function hooks.mmlu_filter
+      - function: take_first
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

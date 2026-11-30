@@ -1,0 +1,15 @@
+# @package method
+handler: orbit
+args:
+  pooling: last
+  svd_rtol: 1.0e-6
+  epsilon: 1.0e-8
+
+request:
+  token_scope: last
+  site_ids: {}
+  weights: {}
+  gate_style: margin
+  threshold: 0.0
+  soft_temperature: 1.0
+  boost_coefficient: 0.0  # Rotation-only is the paper's parameter-free safe setting.

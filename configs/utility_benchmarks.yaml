@@ -1,0 +1,30 @@
+# @package _global_
+defaults:
+  - /hydra: default
+  # decoding=recommended samples with this preset's recommended_decoding: model=<preset>.
+  - /model: null
+  - _self_
+
+# One calibration study directory (reads config.json and best.json, or candidates.json with
+# trial), or a list of studies; a list writes each study to output/<study name> and shares a
+# vLLM worker among studies with identical steering plans.
+study: null
+studies: []
+output: ???
+trial: null
+benchmarks: [gsm8k_platinum]
+conditions: [unsteered, steered, prompted]
+# Seeded random subset size; null scores every question.
+limit: null
+subset_seed: 8
+instruction_seed: 8
+# Deep-merged onto the study's generation config. Step-by-step answers need more room than
+# the 256-token calibration budget, which cut off 39% of unsteered Qwen3-8B GSM8K answers.
+generation:
+  args:
+    max_new_tokens: 1024
+# study: the study's own decoding (calibration is greedy). recommended: sample with the selected
+# model preset's developer-recommended settings (its recommended_decoding).
+decoding: study
+response_cache: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/utility/_responses
+bootstrap_samples: 2000

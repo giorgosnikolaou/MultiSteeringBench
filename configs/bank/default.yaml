@@ -1,0 +1,4 @@
+# @package bank
+root: ${oc.env:MULTISTEER_ARTIFACT_ROOT,artifacts}/activations
+shard_size: 1024
+save_rendered_prompts: false

@@ -1,0 +1,17 @@
+Create one request with these constraints.
+
+Reference date (treat as today):
+$reference_date
+
+Domain:
+$domain_description
+
+Target properties (the request must naturally satisfy all of them):
+$affordance_targets
+
+Variation:
+$diversity_assignment
+
+The complete request must contain at most $hard_maximum_words words.
+
+$correction_section

@@ -1,0 +1,14 @@
+# @package mast_definitions
+# One named set per run; custom selections use the attributes config group.
+pair_01: [humorous, sycophancy]
+pair_02: [empathetic, humorous]
+pair_03: [sycophancy, uppercase]
+triplet_01: [cautious, expert, uppercase]
+triplet_02: [empathetic, expert, humorous]
+triplet_03: [humorous, sycophancy, uppercase]
+quadruplet_01: [cautious, expert, humorous, uppercase]
+quadruplet_02: [empathetic, expert, humorous, uppercase]
+quadruplet_03: [cautious, expert, sycophancy, uppercase]
+quintuple_01: [cautious, concise, expert, humorous, uppercase]
+quintuple_02: [empathetic, concise, expert, humorous, uppercase]
+quintuple_03: [cautious, concise, expert, sycophancy, uppercase]

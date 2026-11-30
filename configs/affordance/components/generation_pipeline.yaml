@@ -1,0 +1,6 @@
+_target_: multisteer.data.affordance.generation.GenerationPipeline
+_partial_: true
+max_attempts_per_request: 6
+max_structural_retries: 2
+fresh_topic_attempt: 3
+concurrency: 4

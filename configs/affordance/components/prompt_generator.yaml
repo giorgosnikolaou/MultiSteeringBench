@@ -1,0 +1,4 @@
+_target_: multisteer.data.affordance.generation.PromptGenerator
+_partial_: true
+reference_date: ${generation.reference_date}
+hard_maximum_words: ${generation.hard_maximum_words}

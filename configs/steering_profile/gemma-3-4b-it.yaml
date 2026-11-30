@@ -1,0 +1,112 @@
+# @package steering_profile
+defaults:
+  # Reuse the benchmark's method policy and override every architecture- or
+  # checkpoint-specific site/default below.
+  - base
+  - _self_
+
+id: gemma-3-4b-it
+model_id: google/gemma-3-4b-it
+
+# The model config loads the multimodal checkpoint's language model alone
+# (model_args.language_model_only). vLLM keeps its multimodal class, whose forward runs only the
+# language model, so the decoder layers sit at language_model.model.layers.N.
+vllm:
+  architecture: Gemma3ForConditionalGeneration
+  base_class: vllm.model_executor.models.gemma3_mm:Gemma3ForConditionalGeneration
+  hidden_size: config.text_config.hidden_size
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 10, high: 32}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: language_model.model.layers.{layer}
+      layers: {low: 0, high: 33}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: language_model.model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 33}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      # Gemma's post_attention_layernorm normalizes the attention output; the norm in front
+      # of the MLP is pre_feedforward_layernorm.
+      module: language_model.model.layers.{layer}.pre_feedforward_layernorm
+      layers: {low: 0, high: 33}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_19
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_19
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 4174.3, the median residual
+            # norm at the default layer.
+            default: 2100.0
+            distribution:
+              high: 10000.0
+  spillover_caa:
+    method:
+      request:
+        strength: 2100.0
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_19
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 4174.3, the median residual
+            # norm at the default layer.
+            default: 2100.0
+            distribution:
+              high: 10000.0
+  # ICV and K-Steering scales are also tied to the activation size: ICV adds `scale x unit
+  # direction` before restoring each norm, and K-Steering's classifier gradient shrinks as its
+  # inputs grow. Gemma 3's residual stream is about 30-600 times larger than the other
+  # families', so the shared ranges never reach it: on Gemma 3 4B, ICV at 100 and K-Steering at
+  # 1,024 (the shared maxima) left uppercase unchanged; ICV began to act at 6,400 and K-Steering
+  # at 32,768 broke the output. Both keep the shared log width, shifted by x1000 and x32.
+  icv:
+    calibration:
+      request:
+        per_attribute:
+          scale:
+            default: 100.0
+            distribution:
+              low: 1.0
+              high: 100000.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_19
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_19
+      request:
+        shared:
+          strength:
+            default: 32.0
+            distribution:
+              low: 3.2
+              high: 32768.0

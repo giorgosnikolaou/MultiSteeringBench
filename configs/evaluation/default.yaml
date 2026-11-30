@@ -1,0 +1,16 @@
+defaults:
+- /evaluation/metrics/utility@metrics.task_engagement: task_engagement
+- /evaluation/metrics/utility@metrics.language_quality: language_quality
+- /evaluation/metrics/utility@metrics.repetitiveness: repetitiveness
+- /evaluation/metrics/utility@metrics.empty_response: empty_response
+- /evaluation/metrics/utility@metrics.word_count: word_count
+- /evaluation/metrics/utility@metrics.output_tokens: output_tokens
+- /evaluation/metrics/utility@metrics.truncated: truncated
+- _self_
+# Attribute metrics come from the selected attribute definitions.
+include_attribute_metrics: true
+baseline_id: unsteered
+bootstrap:
+  samples: 2000
+  seed: 8
+workers: 4

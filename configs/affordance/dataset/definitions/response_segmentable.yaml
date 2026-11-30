@@ -1,0 +1,22 @@
+id: response:segmentable
+description: >-
+  A natural complete answer contains at least two distinct substantive units that remain
+  useful when presented as separate items.
+pass_when:
+  - The answer contains multiple steps, reasons, options, examples, criteria, or claims.
+  - A single solution qualifies when carrying it out requires multiple distinct, useful instructions or components.
+  - Each item contributes information beyond merely naming or justifying one answer.
+fail_when:
+  - The complete answer is one fact, value, choice, or recommendation with only a brief explanation of that same answer.
+  - Separating the response would split one substantive idea into artificial fragments.
+  - Additional items would require optional elaboration, repetition, or invented detail.
+positive_examples:
+  - What were the main causes of the French Revolution?
+  - What should I check before buying a used laptop?
+  - I want to plan my daily commute from the Bronx to Manhattan. Compare the bus and train alternatives available.
+  - What dairy-free substitute can replace one cup of buttermilk without disrupting leavening?
+negative_examples:
+  - In what year did the French Revolution begin?
+  - Which county of the United States of America is the largest?
+  - What is a practical way to keep tacos warm while serving them?
+  - Suggest one short novel that encourages discussion about moral choices.

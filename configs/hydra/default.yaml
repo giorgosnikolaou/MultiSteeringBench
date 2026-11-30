@@ -1,0 +1,25 @@
+# @package hydra
+run:
+  dir: ${oc.env:MULTISTEER_OUTPUT_ROOT,${hydra:runtime.cwd}/outputs}/_hydra/${hydra.job.name}_${now:%Y-%m-%d_%H-%M-%S}
+sweep:
+  dir: ${oc.env:MULTISTEER_OUTPUT_ROOT,${hydra:runtime.cwd}/outputs}/_hydra_sweep/${hydra.job.name}_${now:%Y-%m-%d_%H-%M-%S}
+  subdir: ${hydra.job.num}
+job:
+  chdir: false
+job_logging:
+  formatters:
+    simple:
+      format: '[%(asctime)s][%(name)s][%(levelname)s] %(message)s'
+  loggers:
+    httpx:
+      level: WARNING
+      propagate: true
+    httpx2:
+      level: WARNING
+      propagate: true
+    httpcore:
+      level: WARNING
+      propagate: true
+    openai:
+      level: WARNING
+      propagate: true

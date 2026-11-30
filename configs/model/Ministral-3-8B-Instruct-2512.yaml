@@ -1,0 +1,38 @@
+# @package model
+
+model_args:
+  # The BF16 release; the plain Instruct repository holds FP8 weights.
+  pretrained_model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+  revision: f6fae9795746f63c9be8344932f01275f3c63734  # The checkpoint our results were produced with.
+  attn_implementation: sdpa
+  device_map: auto
+  dtype: bfloat16
+  trust_remote_code: false
+  # The checkpoint is multimodal (Mistral3ForConditionalGeneration). Load its language model
+  # alone: vLLM builds no vision tower, loads none of its weights and runs the model as
+  # text-only.
+  language_model_only: true
+
+tokenizer_args:
+  pretrained_model_name_or_path: ${..model_args.pretrained_model_name_or_path}
+  revision: ${..model_args.revision}
+  use_fast: true
+  # Load the Hugging Face tokenizer (tokenizer.json + chat_template.jinja) in both environments.
+  # Without this flag the vLLM environment, which has mistral-common, loads Mistral's own
+  # tokenizer instead, and Transformers 5 warns that the regex is wrong: it reads the
+  # checkpoint's "5.0.0.dev0" as older than 5.0. The patched regex tokenizes identically.
+  fix_mistral_regex: true
+
+template_args:
+  # The chat template injects Mistral's long default system prompt only when none is given;
+  # the benchmark always passes its own.
+  system_prompt: "You are a helpful assistant."
+
+# Activation sites and tuning ranges live in the matching steering profile.
+
+# The developer's recommended sampling for the mode we run, used by evaluations that sample
+# (decoding=recommended); calibration decodes greedily. Not part of the model's identity: it is
+# left out of saved configs and fingerprints.
+# The model card: "We recommend starting with a Temperature of 0.1 for most use cases."
+recommended_decoding:
+  temperature: 0.1

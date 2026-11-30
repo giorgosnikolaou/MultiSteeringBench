@@ -1,0 +1,16 @@
+handler: pairwise_judge
+axis: 3
+args:
+  dimension: language_quality
+  rubric_file: multisteer/evaluation/llm_judge/prompts/language_quality.txt
+  judge: ${llm_api}
+  # Judge against prompting the same attributes: against plain unsteered prose the judge
+  # prefers unstyled text, which made 0.45 unreachable even for prompting.
+  reference: prompted
+  # All-caps responses won 1.8% of comparisons against 28% for normal case: compare both
+  # responses lowercased so case decides neither direction.
+  lowercase: true
+reporting:
+  label: Language quality win rate
+  units: fraction
+  direction: higher

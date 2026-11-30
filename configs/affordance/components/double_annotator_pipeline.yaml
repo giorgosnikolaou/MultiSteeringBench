@@ -1,0 +1,3 @@
+_target_: multisteer.data.affordance.annotation.DoubleAnnotatorPipeline
+_partial_: true
+max_structural_retries: 2

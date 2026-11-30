@@ -1,0 +1,80 @@
+# @package steering_profile
+defaults:
+  # Same architecture, vLLM class and method policy as Llama 3.1-8B. Only the depth-dependent
+  # sites and defaults (16 layers) change, keeping the parent's depth proportions.
+  - Llama-3.1-8B-Instruct
+  - _self_
+
+id: Llama-3.2-1B-Instruct
+model_id: meta-llama/Llama-3.2-1B-Instruct
+
+site_templates:
+  caa_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 4, high: 14}
+      component: residual
+      capture: output
+  icv_residual:
+    - id: residual_layer_{layer}
+      module: model.layers.{layer}
+      layers: {low: 0, high: 15}
+      component: residual
+      capture: output
+  orbit_pre_norm:
+    - id: orbit_attention_layer_{layer}
+      module: model.layers.{layer}.input_layernorm
+      # Layer 0 is contrast-invariant at the shared assistant marker.
+      layers: {low: 1, high: 15}
+      component: attention
+      capture: output
+    - id: orbit_mlp_layer_{layer}
+      module: model.layers.{layer}.post_attention_layernorm
+      layers: {low: 0, high: 15}
+      component: mlp
+      capture: output
+
+methods:
+  caa:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_9
+  lat:
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_9
+        per_attribute:
+          scale:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 6.11, the median residual
+            # norm at the default layer.
+            default: 3.1
+            distribution:
+              high: 15.0
+  spillover_caa:
+    method:
+      request:
+        strength: 3.1
+    calibration:
+      request:
+        shared:
+          layer:
+            default: residual_layer_9
+          strength:
+            # Absolute scale: default 0.5*N, range 0..2.5*N with N = 6.11, the median residual
+            # norm at the default layer.
+            default: 3.1
+            distribution:
+              high: 15.0
+  k_steering:
+    method:
+      args:
+        fit_site_id: residual_layer_9
+    calibration:
+      fit:
+        shared:
+          site:
+            default: residual_layer_9

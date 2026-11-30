@@ -1,0 +1,12 @@
+# @package method
+handler: lat
+args:
+  pooling: last  # mean requires full-sequence activations (activation.positions=all).
+  pairing: contrastive  # RepE LAT; use positive_random only for the AxBench ablation.
+  seed: 8
+  epsilon: 1.0e-8
+
+request:
+  token_scope: last
+  site_ids: {}
+  scales: {}

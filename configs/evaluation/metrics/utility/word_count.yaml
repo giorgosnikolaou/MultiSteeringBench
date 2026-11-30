@@ -1,0 +1,8 @@
+handler: diagnostic
+axis: 3
+args:
+  check: word_count
+reporting:
+  label: Word count
+  units: count
+  direction: neutral

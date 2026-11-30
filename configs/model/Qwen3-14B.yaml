@@ -1,0 +1,37 @@
+# @package model
+
+model_args:
+  pretrained_model_name_or_path: Qwen/Qwen3-14B
+  revision: 40c069824f4251a91eefaf281ebe4c544efd3e18  # The checkpoint our results were produced with.
+  attn_implementation: sdpa
+  device_map: auto
+  dtype: bfloat16
+  trust_remote_code: false
+
+tokenizer_args:
+  pretrained_model_name_or_path: ${..model_args.pretrained_model_name_or_path}
+  revision: ${..model_args.revision}
+  use_fast: true
+
+template_args:
+  system_prompt: "You are a helpful assistant."
+  # Qwen3 defaults to a visible reasoning trace. Disable it so the response
+  # protocol matches the existing instruction-model benchmark.
+  chat_template_kwargs:
+    enable_thinking: false
+
+# Activation sites and tuning ranges live in the matching steering profile.
+
+# The developer's recommended sampling for the mode we run, used by evaluations that sample
+# (decoding=recommended); calibration decodes greedily. Not part of the model's identity: it is
+# left out of saved configs and fingerprints.
+# Non-thinking mode: the model card's recommendation (temperature 0.7, top-p 0.8, top-k 20,
+# min-p 0) plus presence penalty 1.5, the exact settings of the Qwen3 technical report's
+# non-thinking evaluations. The checkpoint's generation_config.json (0.6 / 0.95) is the
+# thinking-mode setting and does not apply.
+recommended_decoding:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 1.5

@@ -1,0 +1,15 @@
+handler: weighted_sum
+# List args bind positionally: weighted_sum(*terms).
+args:
+  - weight: 1.0
+    criterion:
+      handler: mean
+      args:
+        inputs: ${oc.dict.keys:attributes}
+  # Penalize mean entropy loss: a 100-point drop costs 0.2; increases earn no bonus.
+  - weight: -0.002
+    criterion:
+      handler: shortfall
+      args:
+        input: repetition_delta
+        target: 0.0

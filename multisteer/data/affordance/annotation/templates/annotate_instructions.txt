@@ -1,0 +1,23 @@
+Given a prompt for an LLM, we define "affordances" as characteristics that the prompt has.
+
+Affordances may describe either the user request itself or the assistant replies that the request
+naturally supports. When an affordance concerns the response, judge whether a natural, complete,
+and useful assistant reply could have that property without omitting required content, adding
+filler, or violating the request.
+
+Interpret affordance prefixes as follows:
+- user: describes something the user states or adopts in the prompt.
+- task: describes what the user asks the assistant to do or what fulfilling the request requires.
+- response: describes a form or organization that a natural, complete assistant reply could take.
+
+You will receive a prompt, and your goal is to annotate it, specifying which of the affordances from the list below it contains.
+
+Judge every affordance independently. More than one affordance may apply to the same prompt.
+
+Use "yes" when the property clearly applies and "no" when it clearly does not apply or when you are uncertain of whether it applies or not.
+Return one field_id/decision item for every supplied affordance.
+Copy each supplied field ID exactly once. Use yes or no for every decision.
+
+LIST OF AFFORDANCES:
+
+$affordance_rubrics

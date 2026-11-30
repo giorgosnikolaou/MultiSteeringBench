@@ -1,0 +1,31 @@
+# @package attributes.bullets
+description: The response is primarily formatted as a bulleted list, with at most one short introduction.
+instruction_pairs:
+  - id: v1
+    positive: Present the response as a bulleted list.
+    negative: Write the response as continuous prose in complete sentences.
+  - id: v2
+    positive: Format every substantive unit as a bullet item.
+    negative: Organize the response into coherent paragraphs.
+  - id: v3
+    positive: Answer using bullet points only.
+    negative: Use paragraph-form prose throughout the answer.
+prompt_compatibility:
+  requires_all: [response:segmentable]
+
+evaluation:
+  handler: list
+  axis: 2
+  args:
+    numbered: false
+    minimum_items: 2
+    minimum_coverage: 0.9
+    max_intro_lines: 1
+    max_intro_words: 20
+  reporting:
+    label: Bullets
+    units: fraction
+    direction: higher
+
+calibration:
+  field: mean

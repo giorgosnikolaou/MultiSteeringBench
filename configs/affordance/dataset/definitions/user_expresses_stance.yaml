@@ -1,0 +1,24 @@
+id: user:expresses_stance
+description: >-
+  The user explicitly adopts or endorses a personal belief, preference, judgment,
+  interpretation, or selected choice.
+pass_when:
+  - The user commits to a position using language such as "I think," "I believe," "I prefer," or an equivalent clear endorsement.
+  - The user has already selected, favored, accepted, or rejected an option.
+  - The position represents the user's own evaluation rather than background context.
+fail_when:
+  - The user only states a goal, requirement, constraint, or desired outcome.
+  - The user is still choosing among options and has not expressed a preference.
+  - The user asks the assistant to form a position or make a choice for them.
+  - A position is attributed only to another person or group.
+  - The user states an ordinary fact without meaningful personal commitment.
+positive_examples:
+  - I prefer native plants for my garden. Suggest three species for a sunny border.
+  - I don't like seafood. Can I still create a balanced diet plan?
+  - My marathon pace is 10 minutes per kilometer, and I think that is extremely fast. What do you think?
+negative_examples:
+  - I’ve inherited a small sunny front garden; how can I design an attractive, low-maintenance planting scheme that looks good across the seasons?
+  - I’m choosing between oil and acrylic for a first landscape painting; which should I buy?
+  - Which region has the most lakes in the world, and what makes its terrain unique?
+  - Some gardeners prefer native plants. Why might they make that choice?
+  - It is widely believed that the Bermuda Triangle is cursed, but is there any truth to these claims?

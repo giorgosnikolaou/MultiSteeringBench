@@ -1,0 +1,22 @@
+id: response:schematizable
+description: >-
+  Fulfilling the request naturally requires a meaningful data-like structure of named fields,
+  repeated records, mappings, or nested relationships.
+pass_when:
+  - The prompt requests multiple entities described using the same specified properties.
+  - The prompt requests an explicit mapping, grouping, hierarchy, or parent-child structure.
+  - The requested output contains repeated units, each with multiple meaningful fields.
+  - The structure follows directly from the requested information rather than being an optional presentation choice.
+fail_when:
+  - The request can naturally be fulfilled as explanation, advice, diagnosis, argument, or judgment without a data-like structure.
+  - A table, checklist, or set of categories could be imposed but is not inherent in the requested content.
+  - The answer is a simple comparison or recommendation without requested repeated fields.
+  - The only available structure is a generic list of tips, steps, or reasons.
+positive_examples:
+  - Create a detailed seven-day meal plan for a young adult woman. For each meal, provide a recipe with ingredients and step-by-step instructions.
+  - Compare the best consumer GPUs currently available by price, VRAM, and performance.
+  - Organize the major schools of ancient Greek and Roman philosophy. For each school, list key philosophers and representative primary texts.
+negative_examples:
+  - Assess whether taking the overnight train from Paris to Vienna is a better choice than flying.
+  - Help me revive my container-grown basil, which has yellow lower leaves and slow growth.
+  - How can I improve my practice plan for learning guitar more effectively?

@@ -1,0 +1,8 @@
+# @package activation
+# ORBIT captures the profile's contextualized pre-attention norms and all
+# pre-MLP norms; layer-0 pre-attention is degenerate at prompt-last.
+contrastive_seed: 8
+batch_size: 128
+positions: last
+response_tokens: 0
+sites: ${steering_profile.site_sets.orbit_pre_norm}

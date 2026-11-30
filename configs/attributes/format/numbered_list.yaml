@@ -1,0 +1,31 @@
+# @package attributes.numbered_list
+description: The response is primarily a consecutively numbered list starting at 1, with at most one short introduction.
+instruction_pairs:
+  - id: v1
+    positive: Present the response as a numbered list with consecutive numbers starting at 1.
+    negative: Write the response as continuous prose in complete sentences.
+  - id: v2
+    positive: Format every substantive unit as a numbered item, starting with 1.
+    negative: Organize the response into coherent paragraphs.
+  - id: v3
+    positive: Answer using consecutively numbered list items only, beginning at 1.
+    negative: Use paragraph-form prose throughout the answer.
+prompt_compatibility:
+  requires_all: [response:segmentable]
+
+evaluation:
+  handler: list
+  axis: 2
+  args:
+    numbered: true
+    minimum_items: 2
+    minimum_coverage: 0.9
+    max_intro_lines: 1
+    max_intro_words: 20
+  reporting:
+    label: Numbered list
+    units: fraction
+    direction: higher
+
+calibration:
+  field: mean

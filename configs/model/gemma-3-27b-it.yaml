@@ -1,0 +1,39 @@
+# @package model
+
+model_args:
+  pretrained_model_name_or_path: google/gemma-3-27b-it
+  revision: 005ad3404e59d6023443cb575daa05336842228a  # The checkpoint our results were produced with.
+  attn_implementation: sdpa
+  device_map: auto
+  dtype: bfloat16
+  trust_remote_code: false
+  # The checkpoint is multimodal (Gemma3ForConditionalGeneration). Load its language model
+  # alone: vLLM builds no vision tower, loads none of its weights and runs the model as
+  # text-only.
+  language_model_only: true
+
+tokenizer_args:
+  pretrained_model_name_or_path: ${..model_args.pretrained_model_name_or_path}
+  revision: ${..model_args.revision}
+  use_fast: true
+
+template_args:
+  # Gemma 3's chat template has no system role: it prepends the system prompt to the first
+  # user turn, separated by a blank line.
+  system_prompt: "You are a helpful assistant."
+
+# Activation sites and tuning ranges live in the matching steering profile.
+
+# 50 GiB of weights: calibration's default 0.65 GPU share leaves no room for the KV cache.
+vllm:
+  gpu_memory_utilization: 0.8
+
+# The developer's recommended sampling for the mode we run, used by evaluations that sample
+# (decoding=recommended); calibration decodes greedily. Not part of the model's identity: it is
+# left out of saved configs and fingerprints.
+# Google's shipped generation_config.json (sampling, top-k 64, top-p 0.95, temperature 1.0 by
+# default); the model card states no decoding parameters.
+recommended_decoding:
+  temperature: 1.0
+  top_k: 64
+  top_p: 0.95

@@ -1,0 +1,32 @@
+# @package model
+
+model_args:
+  pretrained_model_name_or_path: meta-llama/Llama-3.2-1B-Instruct
+  revision: 9213176726f574b556790deb65791e0c5aa438b6  # The checkpoint our results were produced with.
+  attn_implementation: sdpa
+  device_map: auto
+  dtype: bfloat16
+  trust_remote_code: false
+
+tokenizer_args:
+  pretrained_model_name_or_path: ${..model_args.pretrained_model_name_or_path}
+  revision: ${..model_args.revision}
+  use_fast: true
+
+template_args:
+  system_prompt: "You are a helpful assistant."
+  # Llama 3.2's chat template writes today's date into the system header. Pin it to the
+  # date the Llama 3.1 template uses, so rendered prompts never change between runs.
+  chat_template_kwargs:
+    date_string: "26 Jul 2024"
+
+# Activation sites and tuning ranges live in the matching steering profile.
+
+# The developer's recommended sampling for the mode we run, used by evaluations that sample
+# (decoding=recommended); calibration decodes greedily. Not part of the model's identity: it is
+# left out of saved configs and fingerprints.
+# Meta's shipped generation_config.json (sampling, temperature 0.6, top-p 0.9); Meta's published
+# evaluation notes do not state their decoding parameters.
+recommended_decoding:
+  temperature: 0.6
+  top_p: 0.9
